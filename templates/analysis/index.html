@@ -3,58 +3,130 @@
 {% block title %}数据分析 - {{ dataset.name }}{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-md-8">
-        <h2><i class="bi bi-graph-up"></i> 数据分析 - {{ dataset.name }}</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-graph-up"></i> 数据分析</h2>
+        <p class="text-muted mb-0">{{ dataset.name }}</p>
     </div>
-    <div class="col-md-4 text-end">
-        <a href="{{ url_for('data.view', id=dataset.id) }}" class="btn btn-outline-primary">
-            <i class="bi bi-arrow-left"></i> 返回数据集
-        </a>
-    </div>
+    <a href="{{ url_for('data.view', id=dataset.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回数据集
+    </a>
 </div>
 
+<!-- 分析功能卡片 -->
 <div class="row g-4 mb-4">
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5><i class="bi bi-search"></i> 探索性分析 (EDA)</h5>
-            <p class="text-muted">自动生成数据集的统计摘要和基本特征</p>
+    <div class="col-md-6 col-lg-4">
+        <div class="card analysis-card p-4 h-100">
+            <div class="feature-icon blue">
+                <i class="bi bi-search"></i>
+            </div>
+            <h5>探索性分析 (EDA)</h5>
+            <p class="text-muted">自动生成数据集的统计摘要、缺失值、相关性等</p>
             <button class="btn btn-primary mt-auto" onclick="runEDA()">
                 <i class="bi bi-play-circle"></i> 开始分析
             </button>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5><i class="bi bi-bar-chart"></i> 分布分析</h5>
-            <p class="text-muted">查看各列数据的分布情况</p>
+    <div class="col-md-6 col-lg-4">
+        <div class="card analysis-card p-4 h-100">
+            <div class="feature-icon purple">
+                <i class="bi bi-bar-chart"></i>
+            </div>
+            <h5>分布分析</h5>
+            <p class="text-muted">查看各列数据的分布情况，直方图/柱状图</p>
             <button class="btn btn-success mt-auto" onclick="showDistribution()">
                 <i class="bi bi-play-circle"></i> 查看分布
             </button>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card p-4 h-100">
-            <h5><i class="bi bi-grid-3x3"></i> 相关性分析</h5>
-            <p class="text-muted">计算数值列之间的相关性系数</p>
+    <div class="col-md-6 col-lg-4">
+        <div class="card analysis-card p-4 h-100">
+            <div class="feature-icon green">
+                <i class="bi bi-grid-3x3"></i>
+            </div>
+            <h5>相关性分析</h5>
+            <p class="text-muted">计算数值列之间的相关性系数，热力图展示</p>
             <button class="btn btn-warning mt-auto" onclick="runCorrelation()">
                 <i class="bi bi-play-circle"></i> 计算相关性
             </button>
         </div>
     </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card analysis-card p-4 h-100">
+            <div class="feature-icon orange">
+                <i class="bi bi-box"></i>
+            </div>
+            <h5>箱线图分析</h5>
+            <p class="text-muted">查看数据分布、中位数、四分位数、异常值</p>
+            <button class="btn btn-info mt-auto" onclick="showBoxplot()">
+                <i class="bi bi-play-circle"></i> 查看箱线图
+            </button>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card analysis-card p-4 h-100">
+            <div class="feature-icon red">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <h5>雷达图分析</h5>
+            <p class="text-muted">多维度对比分析，直观展示各指标差异</p>
+            <button class="btn btn-danger mt-auto" onclick="showRadar()">
+                <i class="bi bi-play-circle"></i> 查看雷达图
+            </button>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <div class="card analysis-card p-4 h-100">
+            <div class="feature-icon cyan">
+                <i class="bi bi-tree"></i>
+            </div>
+            <h5>树图分析</h5>
+            <p class="text-muted">层级结构展示，适合分类数据的占比分析</p>
+            <button class="btn btn-secondary mt-auto" onclick="showTreemap()">
+                <i class="bi bi-play-circle"></i> 查看树图
+            </button>
+        </div>
+    </div>
 </div>
 
-<div id="results" class="d-none">
+<!-- 分析结果 -->
+<div id="results" class="d-none mb-4">
     <div class="card p-4">
-        <h5 class="mb-3"><i class="bi bi-clipboard-data"></i> 分析结果</h5>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-clipboard-data"></i> 分析结果</h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('results').classList.add('d-none')">
+                <i class="bi bi-x"></i> 关闭
+            </button>
+        </div>
         <div id="resultContent"></div>
     </div>
 </div>
 
-<div id="chartContainer" class="d-none mt-4">
+<!-- 图表容器 -->
+<div id="chartContainer" class="d-none mb-4">
+    <div class="chart-container">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0"><i class="bi bi-bar-chart"></i> 可视化图表</h5>
+            <button class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('chartContainer').classList.add('d-none')">
+                <i class="bi bi-x"></i> 关闭
+            </button>
+        </div>
+        <div id="chart" style="height: 450px;"></div>
+    </div>
+</div>
+
+<!-- 配置面板 -->
+<div id="configPanel" class="d-none mb-4">
     <div class="card p-4">
-        <h5 class="mb-3"><i class="bi bi-bar-chart"></i> 可视化图表</h5>
-        <div id="chart" style="height: 400px;"></div>
+        <h5 class="mb-3"><i class="bi bi-gear"></i> 分析配置</h5>
+        <div id="configForm" class="row g-3">
+            <!-- 动态生成 -->
+        </div>
+        <div class="mt-3">
+            <button class="btn btn-primary" onclick="runAnalysis()">
+                <i class="bi bi-play-circle"></i> 执行分析
+            </button>
+        </div>
     </div>
 </div>
 {% endblock %}
@@ -62,7 +134,13 @@
 {% block extra_js %}
 <script>
 const datasetId = {{ dataset.id }};
+const columns = {{ columns|tojson }};
+const numericCols = {{ numeric_cols|tojson }};
+const categoricalCols = {{ categorical_cols|tojson }};
 
+let currentAnalysis = '';
+
+// EDA分析
 function runEDA() {
     fetch(`/analysis/eda/${datasetId}`, {
         method: 'POST',
@@ -80,35 +158,34 @@ function runEDA() {
         // 基本信息
         html += `
             <div class="col-md-6 mb-4">
-                <h6>基本信息</h6>
+                <h6 class="text-primary"><i class="bi bi-info-circle"></i> 基本信息</h6>
                 <ul class="list-unstyled">
-                    <li>行数：${data.rows}</li>
-                    <li>列数：${data.columns}</li>
+                    <li><strong>行数：</strong>${data.rows.toLocaleString()}</li>
+                    <li><strong>列数：</strong>${data.columns}</li>
                 </ul>
             </div>
         `;
 
         // 缺失值
+        const missingCols = Object.entries(data.missing).filter(([k, v]) => v > 0);
         html += `
             <div class="col-md-6 mb-4">
-                <h6>缺失值统计</h6>
-                <ul class="list-unstyled">
+                <h6 class="text-warning"><i class="bi bi-exclamation-triangle"></i> 缺失值统计</h6>
+                ${missingCols.length > 0 ?
+                    '<ul class="list-unstyled">' + missingCols.map(([k, v]) => `<li>${k}: <span class="badge bg-warning">${v}</span></li>`).join('') + '</ul>'
+                    : '<p class="text-success mb-0"><i class="bi bi-check-circle"></i> 无缺失值</p>'
+                }
+            </div>
         `;
-        for (let col in data.missing) {
-            if (data.missing[col] > 0) {
-                html += `<li>${col}: ${data.missing[col]}</li>`;
-            }
-        }
-        html += '</ul></div>';
 
         // 数值列统计
         if (Object.keys(data.numeric_stats).length > 0) {
             html += `
                 <div class="col-12 mb-4">
-                    <h6>数值列统计</h6>
+                    <h6 class="text-primary"><i class="bi bi-table"></i> 数值列统计</h6>
                     <div class="table-responsive">
-                        <table class="table table-sm">
-                            <thead>
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
                                 <tr>
                                     <th>列名</th>
                                     <th>均值</th>
@@ -124,7 +201,7 @@ function runEDA() {
                 const stats = data.numeric_stats[col];
                 html += `
                     <tr>
-                        <td>${col}</td>
+                        <td><strong>${col}</strong></td>
                         <td>${stats.mean?.toFixed(2) ?? '-'}</td>
                         <td>${stats.std?.toFixed(2) ?? '-'}</td>
                         <td>${stats.min?.toFixed(2) ?? '-'}</td>
@@ -140,66 +217,27 @@ function runEDA() {
 
         document.getElementById('resultContent').innerHTML = html;
         document.getElementById('results').classList.remove('d-none');
+        document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
     })
     .catch(error => alert('请求失败：' + error));
 }
 
+// 分布分析
 function showDistribution() {
-    const column = prompt('请输入要分析的列名：');
-    if (!column) return;
-
-    fetch(`/analysis/distribution/${datasetId}`, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({column: column})
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.error) {
-            alert('错误：' + data.error);
-            return;
-        }
-
-        const chart = echarts.init(document.getElementById('chart'));
-        document.getElementById('chartContainer').classList.remove('d-none');
-
-        if (data.type === 'numeric') {
-            const option = {
-                title: { text: `${data.column} 分布` },
-                tooltip: {},
-                xAxis: {
-                    type: 'category',
-                    data: data.histogram.bins.slice(0, -1).map((b, i) =>
-                        `${b.toFixed(1)}-${data.histogram.bins[i+1].toFixed(1)}`
-                    )
-                },
-                yAxis: { type: 'value' },
-                series: [{
-                    type: 'bar',
-                    data: data.histogram.counts
-                }]
-            };
-            chart.setOption(option);
-        } else {
-            const option = {
-                title: { text: `${data.column} 分布` },
-                tooltip: {},
-                xAxis: {
-                    type: 'category',
-                    data: data.bar.labels
-                },
-                yAxis: { type: 'value' },
-                series: [{
-                    type: 'bar',
-                    data: data.bar.values
-                }]
-            };
-            chart.setOption(option);
-        }
-    })
-    .catch(error => alert('请求失败：' + error));
+    currentAnalysis = 'distribution';
+    const configForm = document.getElementById('configForm');
+    configForm.innerHTML = `
+        <div class="col-md-12">
+            <label class="form-label">选择要分析的列</label>
+            <select class="form-select" id="distColumn">
+                ${columns.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+        </div>
+    `;
+    document.getElementById('configPanel').classList.remove('d-none');
 }
 
+// 相关性分析
 function runCorrelation() {
     fetch(`/analysis/correlation/${datasetId}`, {
         method: 'POST',
@@ -216,15 +254,19 @@ function runCorrelation() {
         document.getElementById('chartContainer').classList.remove('d-none');
 
         const option = {
-            title: { text: '相关性热力图' },
-            tooltip: {},
+            title: { text: '相关性热力图', left: 'center' },
+            tooltip: { position: 'top' },
+            grid: { top: '12%', bottom: '15%' },
             xAxis: {
                 type: 'category',
-                data: data.columns
+                data: data.columns,
+                splitArea: { show: true },
+                axisLabel: { rotate: 45 }
             },
             yAxis: {
                 type: 'category',
-                data: data.columns
+                data: data.columns,
+                splitArea: { show: true }
             },
             visualMap: {
                 min: -1,
@@ -232,17 +274,316 @@ function runCorrelation() {
                 calculable: true,
                 orient: 'horizontal',
                 left: 'center',
-                bottom: '0%'
+                bottom: '0%',
+                inRange: {
+                    color: ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffbf', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026']
+                }
             },
             series: [{
                 type: 'heatmap',
                 data: data.matrix.flatMap((row, i) =>
-                    row.map((val, j) => [j, i, val.toFixed(2)])
+                    row.map((val, j) => [j, i, parseFloat(val).toFixed(2)])
                 ),
-                label: { show: true }
+                label: { show: true, fontSize: 10 },
+                emphasis: {
+                    itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.5)' }
+                }
             }]
         };
         chart.setOption(option);
+
+        // 响应式
+        window.addEventListener('resize', () => chart.resize());
+        document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth' });
+    })
+    .catch(error => alert('请求失败：' + error));
+}
+
+// 箱线图
+function showBoxplot() {
+    currentAnalysis = 'boxplot';
+    const configForm = document.getElementById('configForm');
+    configForm.innerHTML = `
+        <div class="col-md-12">
+            <label class="form-label">选择数值列</label>
+            <select class="form-select" id="boxColumn">
+                ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+        </div>
+    `;
+    document.getElementById('configPanel').classList.remove('d-none');
+}
+
+// 雷达图
+function showRadar() {
+    currentAnalysis = 'radar';
+    const configForm = document.getElementById('configForm');
+    configForm.innerHTML = `
+        <div class="col-md-8">
+            <label class="form-label">选择指标列（可多选）</label>
+            <select class="form-select" id="radarColumns" multiple size="5">
+                ${numericCols.map(c => `<option value="${c}" selected>${c}</option>`).join('')}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">分组列（可选）</label>
+            <select class="form-select" id="radarGroup">
+                <option value="">不分组</option>
+                ${categoricalCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+        </div>
+    `;
+    document.getElementById('configPanel').classList.remove('d-none');
+}
+
+// 树图
+function showTreemap() {
+    currentAnalysis = 'treemap';
+    const configForm = document.getElementById('configForm');
+    configForm.innerHTML = `
+        <div class="col-md-6">
+            <label class="form-label">分类列</label>
+            <select class="form-select" id="treeCategory">
+                ${categoricalCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">数值列</label>
+            <select class="form-select" id="treeValue">
+                ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+            </select>
+        </div>
+    `;
+    document.getElementById('configPanel').classList.remove('d-none');
+}
+
+// 执行分析
+function runAnalysis() {
+    switch (currentAnalysis) {
+        case 'distribution':
+            runDistribution();
+            break;
+        case 'boxplot':
+            runBoxplot();
+            break;
+        case 'radar':
+            runRadar();
+            break;
+        case 'treemap':
+            runTreemap();
+            break;
+    }
+}
+
+// 分布分析执行
+function runDistribution() {
+    const column = document.getElementById('distColumn').value;
+
+    fetch(`/analysis/distribution/${datasetId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({column: column})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误：' + data.error);
+            return;
+        }
+
+        const chart = echarts.init(document.getElementById('chart'));
+        document.getElementById('chartContainer').classList.remove('d-none');
+        document.getElementById('configPanel').classList.add('d-none');
+
+        if (data.type === 'numeric') {
+            const option = {
+                title: { text: `${data.column} 分布`, left: 'center' },
+                tooltip: { trigger: 'axis' },
+                xAxis: {
+                    type: 'category',
+                    data: data.histogram.bins.slice(0, -1).map((b, i) =>
+                        `${b.toFixed(1)}-${data.histogram.bins[i+1].toFixed(1)}`
+                    ),
+                    axisLabel: { rotate: 45 }
+                },
+                yAxis: { type: 'value', name: '频次' },
+                series: [{
+                    type: 'bar',
+                    data: data.histogram.counts,
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#6366f1' },
+                            { offset: 1, color: '#8b5cf6' }
+                        ]),
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                }]
+            };
+            chart.setOption(option);
+        } else {
+            const option = {
+                title: { text: `${data.column} 分布`, left: 'center' },
+                tooltip: { trigger: 'axis' },
+                xAxis: {
+                    type: 'category',
+                    data: data.bar.labels,
+                    axisLabel: { rotate: 45 }
+                },
+                yAxis: { type: 'value', name: '数量' },
+                series: [{
+                    type: 'bar',
+                    data: data.bar.values,
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#10b981' },
+                            { offset: 1, color: '#059669' }
+                        ]),
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                }]
+            };
+            chart.setOption(option);
+        }
+
+        window.addEventListener('resize', () => chart.resize());
+        document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth' });
+    })
+    .catch(error => alert('请求失败：' + error));
+}
+
+// 箱线图执行
+function runBoxplot() {
+    const column = document.getElementById('boxColumn').value;
+
+    fetch(`/analysis/boxplot/${datasetId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({column: column})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误：' + data.error);
+            return;
+        }
+
+        const chart = echarts.init(document.getElementById('chart'));
+        document.getElementById('chartContainer').classList.remove('d-none');
+        document.getElementById('configPanel').classList.add('d-none');
+
+        const option = {
+            title: { text: `${data.column} 箱线图`, left: 'center' },
+            tooltip: { trigger: 'item' },
+            xAxis: {
+                type: 'category',
+                data: [data.column]
+            },
+            yAxis: { type: 'value' },
+            series: [{
+                type: 'boxplot',
+                data: [[data.min, data.q1, data.median, data.q3, data.max]],
+                itemStyle: { color: '#6366f1', borderColor: '#4f46e5' }
+            }, {
+                type: 'scatter',
+                data: data.outliers.map(v => [0, v]),
+                itemStyle: { color: '#ef4444' }
+            }]
+        };
+
+        chart.setOption(option);
+        window.addEventListener('resize', () => chart.resize());
+        document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth' });
+    })
+    .catch(error => alert('请求失败：' + error));
+}
+
+// 雷达图执行
+function runRadar() {
+    const columns = Array.from(document.getElementById('radarColumns').selectedOptions).map(o => o.value);
+    const groupBy = document.getElementById('radarGroup').value || null;
+
+    fetch(`/visualization/radar/${datasetId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({columns, group_by: groupBy})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误：' + data.error);
+            return;
+        }
+
+        const chart = echarts.init(document.getElementById('chart'));
+        document.getElementById('chartContainer').classList.remove('d-none');
+        document.getElementById('configPanel').classList.add('d-none');
+
+        const option = {
+            title: { text: '雷达图分析', left: 'center' },
+            tooltip: {},
+            legend: {
+                data: data.series.map(s => s.name),
+                bottom: 0
+            },
+            radar: {
+                indicator: data.indicators.map(ind => ({
+                    name: ind,
+                    max: Math.max(...data.series.flatMap(s => s.value)) * 1.2
+                }))
+            },
+            series: [{
+                type: 'radar',
+                data: data.series.map(s => ({
+                    name: s.name,
+                    value: s.value,
+                    areaStyle: { opacity: 0.3 }
+                }))
+            }]
+        };
+
+        chart.setOption(option);
+        window.addEventListener('resize', () => chart.resize());
+        document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth' });
+    })
+    .catch(error => alert('请求失败：' + error));
+}
+
+// 树图执行
+function runTreemap() {
+    const category = document.getElementById('treeCategory').value;
+    const value = document.getElementById('treeValue').value;
+
+    fetch(`/visualization/treemap/${datasetId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({category, value})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误：' + data.error);
+            return;
+        }
+
+        const chart = echarts.init(document.getElementById('chart'));
+        document.getElementById('chartContainer').classList.remove('d-none');
+        document.getElementById('configPanel').classList.add('d-none');
+
+        const option = {
+            title: { text: '树图分析', left: 'center' },
+            tooltip: {},
+            series: [{
+                type: 'treemap',
+                data: data.data,
+                roam: false,
+                label: { show: true, formatter: '{b}\n{c}' },
+                itemStyle: { borderColor: '#fff', borderWidth: 2, gapWidth: 2 }
+            }]
+        };
+
+        chart.setOption(option);
+        window.addEventListener('resize', () => chart.resize());
+        document.getElementById('chartContainer').scrollIntoView({ behavior: 'smooth' });
     })
     .catch(error => alert('请求失败：' + error));
 }

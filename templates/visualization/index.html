@@ -3,59 +3,104 @@
 {% block title %}可视化 - {{ dataset.name }}{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col-md-8">
-        <h2><i class="bi bi-bar-chart"></i> 数据可视化 - {{ dataset.name }}</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-bar-chart"></i> 数据可视化</h2>
+        <p class="text-muted mb-0">{{ dataset.name }}</p>
     </div>
-    <div class="col-md-4 text-end">
-        <a href="{{ url_for('data.view', id=dataset.id) }}" class="btn btn-outline-primary">
-            <i class="bi bi-arrow-left"></i> 返回数据集
-        </a>
+    <a href="{{ url_for('data.view', id=dataset.id) }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> 返回数据集
+    </a>
+</div>
+
+<!-- 图表类型选择 -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('line')">
+            <i class="bi bi-graph-up fs-2 text-primary"></i>
+            <h6 class="mt-2 mb-0">折线图</h6>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('bar')">
+            <i class="bi bi-bar-chart fs-2 text-success"></i>
+            <h6 class="mt-2 mb-0">柱状图</h6>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('scatter')">
+            <i class="bi bi-circle fs-2 text-warning"></i>
+            <h6 class="mt-2 mb-0">散点图</h6>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('pie')">
+            <i class="bi bi-pie-chart fs-2 text-danger"></i>
+            <h6 class="mt-2 mb-0">饼图</h6>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('radar')">
+            <i class="bi bi-bullseye fs-2 text-info"></i>
+            <h6 class="mt-2 mb-0">雷达图</h6>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('treemap')">
+            <i class="bi bi-tree fs-2 text-secondary"></i>
+            <h6 class="mt-2 mb-0">树图</h6>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('heatmap')">
+            <i class="bi bi-grid-3x3 fs-2" style="color: #f97316;"></i>
+            <h6 class="mt-2 mb-0">热力图</h6>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card p-3 text-center chart-type-card" onclick="selectChartType('boxplot')">
+            <i class="bi bi-box fs-2" style="color: #8b5cf6;"></i>
+            <h6 class="mt-2 mb-0">箱线图</h6>
+        </div>
     </div>
 </div>
 
-<div class="row g-4 mb-4">
-    <div class="col-md-3">
-        <div class="card p-3 text-center" onclick="showChartType('line')" style="cursor:pointer">
-            <i class="bi bi-graph-up fs-1 text-primary"></i>
-            <h6 class="mt-2">折线图</h6>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card p-3 text-center" onclick="showChartType('bar')" style="cursor:pointer">
-            <i class="bi bi-bar-chart fs-1 text-success"></i>
-            <h6 class="mt-2">柱状图</h6>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card p-3 text-center" onclick="showChartType('scatter')" style="cursor:pointer">
-            <i class="bi bi-circle fs-1 text-warning"></i>
-            <h6 class="mt-2">散点图</h6>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card p-3 text-center" onclick="showChartType('pie')" style="cursor:pointer">
-            <i class="bi bi-pie-chart fs-1 text-danger"></i>
-            <h6 class="mt-2">饼图</h6>
-        </div>
-    </div>
-</div>
-
+<!-- 图表配置 -->
 <div id="chartConfig" class="card p-4 mb-4 d-none">
     <h5 class="mb-3"><i class="bi bi-gear"></i> 图表配置</h5>
     <div class="row g-3" id="configForm">
         <!-- 动态生成 -->
     </div>
     <div class="mt-3">
-        <button class="btn btn-primary" onclick="generateChart()">
+        <button class="btn btn-primary px-4" onclick="generateChart()">
             <i class="bi bi-play-circle"></i> 生成图表
         </button>
     </div>
 </div>
 
-<div class="card p-4">
+<!-- 图表容器 -->
+<div class="chart-container">
     <div id="chart" style="height: 500px;"></div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-type-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .chart-type-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    .chart-type-card.active {
+        border: 2px solid var(--primary);
+        background: #f0f4ff;
+    }
+</style>
 {% endblock %}
 
 {% block extra_js %}
@@ -65,8 +110,15 @@ const numericCols = {{ numeric_cols|tojson }};
 const categoricalCols = {{ categorical_cols|tojson }};
 let currentChartType = '';
 
-function showChartType(type) {
+function selectChartType(type) {
     currentChartType = type;
+
+    // 更新选中状态
+    document.querySelectorAll('.chart-type-card').forEach(card => {
+        card.classList.remove('active');
+    });
+    event.currentTarget.classList.add('active');
+
     const configForm = document.getElementById('configForm');
     let html = '';
 
@@ -141,6 +193,59 @@ function showChartType(type) {
                 </div>
             `;
             break;
+        case 'radar':
+            html = `
+                <div class="col-md-8">
+                    <label class="form-label">选择指标列（可多选）</label>
+                    <select class="form-select" id="radarCols" multiple size="5">
+                        ${numericCols.map(c => `<option value="${c}" selected>${c}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">分组列（可选）</label>
+                    <select class="form-select" id="radarGroup">
+                        <option value="">不分组</option>
+                        ${categoricalCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            break;
+        case 'treemap':
+            html = `
+                <div class="col-md-6">
+                    <label class="form-label">分类列</label>
+                    <select class="form-select" id="treeCategory">
+                        ${categoricalCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">数值列</label>
+                    <select class="form-select" id="treeValue">
+                        ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            break;
+        case 'heatmap':
+            html = `
+                <div class="col-md-12">
+                    <label class="form-label">选择数值列（至少2列）</label>
+                    <select class="form-select" id="heatCols" multiple size="5">
+                        ${numericCols.map(c => `<option value="${c}" selected>${c}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            break;
+        case 'boxplot':
+            html = `
+                <div class="col-md-12">
+                    <label class="form-label">选择数值列</label>
+                    <select class="form-select" id="boxCol">
+                        ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            break;
     }
 
     configForm.innerHTML = html;
@@ -164,12 +269,14 @@ function generateChart() {
             .then(data => {
                 const option = {
                     tooltip: { trigger: 'axis' },
-                    legend: { data: data.series.map(s => s.name) },
-                    xAxis: { type: 'category', data: data.x },
+                    legend: { data: data.series.map(s => s.name), bottom: 0 },
+                    grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+                    xAxis: { type: 'category', data: data.x, axisLabel: { rotate: 45 } },
                     yAxis: { type: 'value' },
                     series: data.series.map(s => ({
                         name: s.name,
                         type: 'line',
+                        smooth: true,
                         data: s.data
                     }))
                 };
@@ -190,10 +297,17 @@ function generateChart() {
             .then(r => r.json())
             .then(data => {
                 const option = {
-                    tooltip: {},
-                    xAxis: { type: 'category', data: data.labels },
+                    tooltip: { trigger: 'axis' },
+                    grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
+                    xAxis: { type: 'category', data: data.labels, axisLabel: { rotate: 45 } },
                     yAxis: { type: 'value' },
-                    series: [{ type: 'bar', data: data.values }]
+                    series: [{
+                        type: 'bar',
+                        data: data.values,
+                        itemStyle: {
+                            borderRadius: [4, 4, 0, 0]
+                        }
+                    }]
                 };
                 chart.setOption(option);
             });
@@ -212,10 +326,12 @@ function generateChart() {
             .then(data => {
                 const option = {
                     tooltip: {},
+                    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
                     xAxis: {},
                     yAxis: {},
                     series: [{
                         type: 'scatter',
+                        symbolSize: 10,
                         data: data.x.map((x, i) => [x, data.y[i]])
                     }]
                 };
@@ -235,10 +351,19 @@ function generateChart() {
             .then(r => r.json())
             .then(data => {
                 const option = {
-                    tooltip: { trigger: 'item' },
+                    tooltip: { trigger: 'item', formatter: '{a} <br/>{b}: {c} ({d}%)' },
+                    legend: { orient: 'vertical', left: 'left' },
                     series: [{
+                        name: '数据分布',
                         type: 'pie',
-                        radius: '50%',
+                        radius: ['40%', '70%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+                        label: { show: false, position: 'center' },
+                        emphasis: {
+                            label: { show: true, fontSize: 18, fontWeight: 'bold' }
+                        },
+                        labelLine: { show: false },
                         data: data.labels.map((l, i) => ({
                             name: l,
                             value: data.values[i]
@@ -248,7 +373,135 @@ function generateChart() {
                 chart.setOption(option);
             });
             break;
+
+        case 'radar':
+            fetch(`/visualization/radar/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    columns: Array.from(document.getElementById('radarCols').selectedOptions).map(o => o.value),
+                    group_by: document.getElementById('radarGroup').value || null
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: {},
+                    legend: { data: data.series.map(s => s.name), bottom: 0 },
+                    radar: {
+                        indicator: data.indicators.map(ind => ({
+                            name: ind,
+                            max: Math.max(...data.series.flatMap(s => s.value)) * 1.2
+                        }))
+                    },
+                    series: [{
+                        type: 'radar',
+                        data: data.series.map(s => ({
+                            name: s.name,
+                            value: s.value,
+                            areaStyle: { opacity: 0.3 }
+                        }))
+                    }]
+                };
+                chart.setOption(option);
+            });
+            break;
+
+        case 'treemap':
+            fetch(`/visualization/treemap/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    category: document.getElementById('treeCategory').value,
+                    value: document.getElementById('treeValue').value
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: {},
+                    series: [{
+                        type: 'treemap',
+                        data: data.data,
+                        roam: false,
+                        label: { show: true, formatter: '{b}\n{c}' },
+                        itemStyle: { borderColor: '#fff', borderWidth: 2, gapWidth: 2 }
+                    }]
+                };
+                chart.setOption(option);
+            });
+            break;
+
+        case 'heatmap':
+            fetch(`/analysis/correlation/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: { position: 'top' },
+                    grid: { top: '5%', bottom: '15%' },
+                    xAxis: {
+                        type: 'category',
+                        data: data.columns,
+                        splitArea: { show: true },
+                        axisLabel: { rotate: 45 }
+                    },
+                    yAxis: {
+                        type: 'category',
+                        data: data.columns,
+                        splitArea: { show: true }
+                    },
+                    visualMap: {
+                        min: -1,
+                        max: 1,
+                        calculable: true,
+                        orient: 'horizontal',
+                        left: 'center',
+                        bottom: '0%'
+                    },
+                    series: [{
+                        type: 'heatmap',
+                        data: data.matrix.flatMap((row, i) =>
+                            row.map((val, j) => [j, i, parseFloat(val).toFixed(2)])
+                        ),
+                        label: { show: true }
+                    }]
+                };
+                chart.setOption(option);
+            });
+            break;
+
+        case 'boxplot':
+            fetch(`/analysis/boxplot/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    column: document.getElementById('boxCol').value
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: { trigger: 'item' },
+                    xAxis: { type: 'category', data: [data.column] },
+                    yAxis: { type: 'value' },
+                    series: [{
+                        type: 'boxplot',
+                        data: [[data.min, data.q1, data.median, data.q3, data.max]]
+                    }, {
+                        type: 'scatter',
+                        data: data.outliers.map(v => [0, v]),
+                        itemStyle: { color: '#ef4444' }
+                    }]
+                };
+                chart.setOption(option);
+            });
+            break;
     }
+
+    window.addEventListener('resize', () => chart.resize());
 }
 </script>
 {% endblock %}

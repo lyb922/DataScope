@@ -5,117 +5,169 @@
 {% block content %}
 <div class="hero-section text-center">
     <div class="container">
-        <h1 class="display-4 mb-4">
+        <h1 class="mb-4">
             <i class="bi bi-bar-chart-line"></i> DataScope
         </h1>
-        <p class="lead mb-5">强大的数据分析与可视化平台，让数据说话</p>
+        <p class="lead mb-5">强大的数据分析与可视化平台，无需注册，即传即用</p>
         <div class="d-flex justify-content-center gap-3">
-            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-5">
-                <i class="bi bi-rocket-takeoff"></i> 免费注册
+            <a href="{{ url_for('data.upload') }}" class="btn btn-light btn-lg px-5 py-3">
+                <i class="bi bi-rocket-takeoff"></i> 立即开始
             </a>
-            <a href="#features" class="btn btn-outline-light btn-lg px-5">
+            <a href="#features" class="btn btn-outline-light btn-lg px-5 py-3">
                 <i class="bi bi-play-circle"></i> 了解更多
             </a>
+        </div>
+        <div class="mt-4">
+            <span class="badge bg-light text-dark px-3 py-2">
+                <i class="bi bi-lightning-fill text-warning"></i> 无需注册
+            </span>
+            <span class="badge bg-light text-dark px-3 py-2 ms-2">
+                <i class="bi bi-shield-lock-fill text-success"></i> 数据安全
+            </span>
+            <span class="badge bg-light text-dark px-3 py-2 ms-2">
+                <i class="bi bi-graph-up text-primary"></i> 即时分析
+            </span>
         </div>
     </div>
 </div>
 
 <section id="features" class="container my-5">
-    <h2 class="text-center mb-5">核心功能</h2>
+    <h2 class="text-center mb-2">核心功能</h2>
+    <p class="text-center text-muted mb-5">一站式数据分析解决方案</p>
+
     <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card h-100 text-center p-4">
-                <div class="feature-icon">
+        <div class="col-md-4 fade-in delay-1">
+            <div class="card h-100 p-4">
+                <div class="feature-icon blue">
                     <i class="bi bi-upload"></i>
                 </div>
                 <h5>轻松上传</h5>
-                <p class="text-muted">支持 CSV、Excel、JSON、Parquet 等多种格式，拖拽即可上传</p>
+                <p class="text-muted">支持 CSV、Excel、JSON、Parquet 等多种格式，拖拽即可上传，无需注册</p>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100 text-center p-4">
-                <div class="feature-icon">
+        <div class="col-md-4 fade-in delay-2">
+            <div class="card h-100 p-4">
+                <div class="feature-icon purple">
                     <i class="bi bi-graph-up"></i>
                 </div>
                 <h5>智能分析</h5>
                 <p class="text-muted">自动探索性数据分析，一键生成统计报告和可视化图表</p>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100 text-center p-4">
-                <div class="feature-icon">
+        <div class="col-md-4 fade-in delay-3">
+            <div class="card h-100 p-4">
+                <div class="feature-icon green">
                     <i class="bi bi-palette"></i>
                 </div>
                 <h5>多样可视化</h5>
-                <p class="text-muted">折线图、柱状图、散点图、饼图等 10+ 种图表类型</p>
+                <p class="text-muted">折线图、柱状图、散点图、饼图、雷达图、树图等 10+ 种图表类型</p>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100 text-center p-4">
-                <div class="feature-icon">
+        <div class="col-md-4 fade-in delay-1">
+            <div class="card h-100 p-4">
+                <div class="feature-icon orange">
                     <i class="bi bi-cpu"></i>
                 </div>
                 <h5>机器学习</h5>
                 <p class="text-muted">内置回归、分类、聚类等算法，无需编程即可建模</p>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100 text-center p-4">
-                <div class="feature-icon">
+        <div class="col-md-4 fade-in delay-2">
+            <div class="card h-100 p-4">
+                <div class="feature-icon red">
                     <i class="bi bi-file-earmark-arrow-down"></i>
                 </div>
                 <h5>一键导出</h5>
                 <p class="text-muted">支持导出为 CSV、Excel、JSON 等格式，方便分享</p>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card h-100 text-center p-4">
-                <div class="feature-icon">
+        <div class="col-md-4 fade-in delay-3">
+            <div class="card h-100 p-4">
+                <div class="feature-icon cyan">
                     <i class="bi bi-shield-lock"></i>
                 </div>
                 <h5>数据安全</h5>
-                <p class="text-muted">数据本地存储，隐私安全有保障</p>
+                <p class="text-muted">数据本地存储，隐私安全有保障，无需担心数据泄露</p>
             </div>
         </div>
     </div>
 </section>
 
 <section class="container my-5">
-    <div class="row align-items-center">
-        <div class="col-md-6">
-            <h2>为什么选择 DataScope？</h2>
-            <ul class="list-unstyled mt-4">
-                <li class="mb-3">
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>
-                    无需编程，可视化操作
-                </li>
-                <li class="mb-3">
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>
-                    丰富的分析算法
-                </li>
-                <li class="mb-3">
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>
-                    专业的图表展示
-                </li>
-                <li class="mb-3">
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>
-                    快速导出报告
-                </li>
-            </ul>
-        </div>
-        <div class="col-md-6">
-            <div class="card p-4">
-                <h5 class="mb-3">快速开始</h5>
-                <pre class="bg-light p-3 rounded"><code># 1. 克隆项目
-git clone https://github.com/lyb922/DataScope.git
-
-# 2. 安装依赖
-pip install -r requirements.txt
-
-# 3. 启动应用
-python app.py</code></pre>
+    <div class="card p-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-3">三步开始分析</h2>
+                <div class="d-flex align-items-start mb-3">
+                    <span class="badge bg-white text-primary me-3 fs-5">1</span>
+                    <div>
+                        <h5 class="mb-1">上传数据</h5>
+                        <p class="mb-0 opacity-75">支持 CSV、Excel、JSON、Parquet 格式</p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start mb-3">
+                    <span class="badge bg-white text-primary me-3 fs-5">2</span>
+                    <div>
+                        <h5 class="mb-1">选择分析</h5>
+                        <p class="mb-0 opacity-75">EDA、分布分析、相关性分析等</p>
+                    </div>
+                </div>
+                <div class="d-flex align-items-start">
+                    <span class="badge bg-white text-primary me-3 fs-5">3</span>
+                    <div>
+                        <h5 class="mb-1">查看结果</h5>
+                        <p class="mb-0 opacity-75">可视化图表、统计报告、一键导出</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center mt-4 mt-md-0">
+                <a href="{{ url_for('data.upload') }}" class="btn btn-light btn-lg px-5 py-3">
+                    <i class="bi bi-rocket-takeoff"></i> 开始分析
+                </a>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="container my-5">
+    <h2 class="text-center mb-2">为什么选择 DataScope？</h2>
+    <p class="text-center text-muted mb-5">简单、强大、安全</p>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h5><i class="bi bi-check-circle-fill text-success me-2"></i> 无需编程</h5>
+                <p class="text-muted mb-0">可视化操作，点击即可完成分析，适合所有用户</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h5><i class="bi bi-check-circle-fill text-success me-2"></i> 丰富的算法</h5>
+                <p class="text-muted mb-0">EDA、分布分析、相关性分析、箱线图等专业分析</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h5><i class="bi bi-check-circle-fill text-success me-2"></i> 专业的图表</h5>
+                <p class="text-muted mb-0">ECharts 渲染，支持折线图、柱状图、散点图、饼图等</p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h5><i class="bi bi-check-circle-fill text-success me-2"></i> 快速导出</h5>
+                <p class="text-muted mb-0">一键导出 CSV、Excel、JSON，方便分享和汇报</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container my-5">
+    <div class="text-center">
+        <h2 class="mb-3">准备好开始了吗？</h2>
+        <p class="text-muted mb-4">上传您的数据，立即开始分析</p>
+        <a href="{{ url_for('data.upload') }}" class="btn btn-primary btn-lg px-5 py-3">
+            <i class="bi bi-upload"></i> 上传数据
+        </a>
     </div>
 </section>
 {% endblock %}

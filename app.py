@@ -6,20 +6,20 @@ DataScope - 数据分析与可视化平台
 """
 
 import os
-from flask import Flask
+import uuid
+from flask import Flask, session, redirect, url_for, request
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager
+from datetime import datetime
 
 # 初始化扩展
 db = SQLAlchemy()
-login_manager = LoginManager()
 
 def create_app():
     """创建Flask应用"""
     app = Flask(__name__)
 
     # 加载配置
-    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
+    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'datascpe-secret-key-2024')
     app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///datascpe.db')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB
@@ -30,12 +30,17 @@ def create_app():
 
     # 初始化扩展
     db.init_app(app)
-    login_manager.init_app(app)
-    login_manager.login_view = 'auth.login'
 
     # 注册蓝图
     from routes import register_blueprints
     register_blueprints(app)
+
+    # 为匿名用户自动创建 session
+    @app.before_request
+    def ensure_user_id():
+        if 'user_id' not in session:
+            session['user_id'] = str(uuid.uuid4())
+            session.permanent = True
 
     # 创建数据库表
     with app.app_context():

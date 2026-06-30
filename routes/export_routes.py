@@ -6,18 +6,20 @@
 
 import os
 import pandas as pd
-from flask import send_file, jsonify, current_app
-from flask_login import login_required, current_user
+from flask import send_file, jsonify, current_app, session
 from . import export
 from models import Dataset
 
+def get_user_id():
+    """获取当前用户ID"""
+    return session.get('user_id')
+
 @export.route('/csv/<int:dataset_id>')
-@login_required
 def export_csv(dataset_id):
     """导出CSV"""
     try:
         dataset = Dataset.query.get_or_404(dataset_id)
-        if dataset.user_id != current_user.id:
+        if dataset.user_id != get_user_id():
             return jsonify({'error': '无权访问'}), 403
 
         filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], dataset.filename)
@@ -33,12 +35,11 @@ def export_csv(dataset_id):
         return jsonify({'error': str(e)}), 500
 
 @export.route('/excel/<int:dataset_id>')
-@login_required
 def export_excel(dataset_id):
     """导出Excel"""
     try:
         dataset = Dataset.query.get_or_404(dataset_id)
-        if dataset.user_id != current_user.id:
+        if dataset.user_id != get_user_id():
             return jsonify({'error': '无权访问'}), 403
 
         filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], dataset.filename)
@@ -68,12 +69,11 @@ def export_excel(dataset_id):
         return jsonify({'error': str(e)}), 500
 
 @export.route('/json/<int:dataset_id>')
-@login_required
 def export_json(dataset_id):
     """导出JSON"""
     try:
         dataset = Dataset.query.get_or_404(dataset_id)
-        if dataset.user_id != current_user.id:
+        if dataset.user_id != get_user_id():
             return jsonify({'error': '无权访问'}), 403
 
         filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], dataset.filename)

@@ -5,17 +5,21 @@
 """
 
 import json
+import os
 import pandas as pd
 import numpy as np
-from flask import render_template, request, jsonify, current_app
-from flask_login import login_required, current_user
+from flask import render_template, request, jsonify, current_app, session
 from . import analysis
 from models import db, Dataset, Analysis
+
+def get_user_id():
+    """获取当前用户ID"""
+    return session.get('user_id')
 
 def load_dataset(dataset_id):
     """加载数据集"""
     dataset = Dataset.query.get_or_404(dataset_id)
-    if dataset.user_id != current_user.id:
+    if dataset.user_id != get_user_id():
         return None, None
 
     filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], dataset.filename)
@@ -33,17 +37,34 @@ def load_dataset(dataset_id):
     return dataset, df
 
 @analysis.route('/<int:dataset_id>')
-@login_required
 def index(dataset_id):
     """分析页面"""
     dataset = Dataset.query.get_or_404(dataset_id)
-    if dataset.user_id != current_user.id:
+    if dataset.user_id != get_user_id():
         return jsonify({'error': '无权访问'}), 403
 
-    return render_template('analysis/index.html', dataset=dataset)
+    # 读取列信息
+    filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], dataset.filename)
+    ext = dataset.filename.rsplit('.', 1)[1].lower()
+
+    if ext == 'csv':
+        df = pd.read_csv(filepath, nrows=5)
+    elif ext in ['xlsx', 'xls']:
+        df = pd.read_excel(filepath, nrows=5)
+    elif ext == 'json':
+        df = pd.read_json(filepath, nrows=5)
+    elif ext == 'parquet':
+        df = pd.read_parquet(filepath)
+
+    columns = df.columns.tolist()
+    numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+    categorical_cols = df.select_dtypes(include=['object']).columns.tolist()
+
+    return render_template('analysis/index.html', dataset=dataset,
+                         columns=columns, numeric_cols=numeric_cols,
+                         categorical_cols=categorical_cols)
 
 @analysis.route('/eda/<int:dataset_id>', methods=['POST'])
-@login_required
 def eda(dataset_id):
     """探索性数据分析"""
     try:
@@ -103,7 +124,6 @@ def eda(dataset_id):
         return jsonify({'error': str(e)}), 500
 
 @analysis.route('/distribution/<int:dataset_id>', methods=['POST'])
-@login_required
 def distribution(dataset_id):
     """分布分析"""
     try:
@@ -152,7 +172,6 @@ def distribution(dataset_id):
         return jsonify({'error': str(e)}), 500
 
 @analysis.route('/correlation/<int:dataset_id>', methods=['POST'])
-@login_required
 def correlation(dataset_id):
     """相关性分析"""
     try:
@@ -173,6 +192,47 @@ def correlation(dataset_id):
             'columns': numeric_cols,
             'matrix': corr.values.tolist()
         }
+
+        return jsonify(result)
+
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@analysis.route('/boxplot/<int:dataset_id>', methods=['POST'])
+def boxplot(dataset_id):
+    """箱线图分析"""
+    try:
+        dataset, df = load_dataset(dataset_id)
+        if df is None:
+            return jsonify({'error': '数据集不存在'}), 404
+
+        column = request.json.get('column')
+        if column not in df.columns:
+            return jsonify({'error': '列不存在'}), 400
+
+        col_data = df[column].dropna()
+
+        if pd.api.types.is_numeric_dtype(col_data):
+            q1 = float(col_data.quantile(0.25))
+            q2 = float(col_data.quantile(0.5))
+            q3 = float(col_data.quantile(0.75))
+            iqr = q3 - q1
+            lower = float(max(col_data.min(), q1 - 1.5 * iqr))
+            upper = float(min(col_data.max(), q3 + 1.5 * iqr))
+
+            outliers = col_data[(col_data < lower) | (col_data > upper)].tolist()
+
+            result = {
+                'column': column,
+                'min': lower,
+                'q1': q1,
+                'median': q2,
+                'q3': q3,
+                'max': upper,
+                'outliers': outliers[:20]  # 最多显示20个异常值
+            }
+        else:
+            return jsonify({'error': '请选择数值列'}), 400
 
         return jsonify(result)
 

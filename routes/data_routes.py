@@ -6,8 +6,7 @@
 
 import os
 import pandas as pd
-from flask import render_template, request, redirect, url_for, flash, jsonify, current_app
-from flask_login import login_required, current_user
+from flask import render_template, request, redirect, url_for, flash, jsonify, current_app, session
 from werkzeug.utils import secure_filename
 from . import data
 from models import db, Dataset
@@ -17,15 +16,18 @@ ALLOWED_EXTENSIONS = {'csv', 'xlsx', 'xls', 'json', 'parquet'}
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+def get_user_id():
+    """获取当前用户ID"""
+    return session.get('user_id')
+
 @data.route('/')
-@login_required
 def index():
     """数据集列表"""
-    datasets = Dataset.query.filter_by(user_id=current_user.id).order_by(Dataset.upload_time.desc()).all()
+    user_id = get_user_id()
+    datasets = Dataset.query.filter_by(user_id=user_id).order_by(Dataset.upload_time.desc()).all()
     return render_template('data/index.html', datasets=datasets)
 
 @data.route('/upload', methods=['GET', 'POST'])
-@login_required
 def upload():
     """上传数据集"""
     if request.method == 'POST':
@@ -68,7 +70,7 @@ def upload():
                     rows=total_rows,
                     columns=len(df.columns),
                     file_size=os.path.getsize(filepath),
-                    user_id=current_user.id
+                    user_id=get_user_id()
                 )
                 db.session.add(dataset)
                 db.session.commit()
@@ -86,11 +88,10 @@ def upload():
     return render_template('data/upload.html')
 
 @data.route('/view/<int:id>')
-@login_required
 def view(id):
     """查看数据集详情"""
     dataset = Dataset.query.get_or_404(id)
-    if dataset.user_id != current_user.id:
+    if dataset.user_id != get_user_id():
         flash('无权访问此数据集', 'error')
         return redirect(url_for('data.index'))
 
@@ -121,11 +122,10 @@ def view(id):
                          columns=columns, dtypes=dtypes, stats=stats)
 
 @data.route('/delete/<int:id>', methods=['POST'])
-@login_required
 def delete(id):
     """删除数据集"""
     dataset = Dataset.query.get_or_404(id)
-    if dataset.user_id != current_user.id:
+    if dataset.user_id != get_user_id():
         flash('无权删除此数据集', 'error')
         return redirect(url_for('data.index'))
 
