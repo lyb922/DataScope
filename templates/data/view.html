@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}{{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">
+            <i class="bi bi-file-earmark-spreadsheet"></i> {{ dataset.name }}
+        </h2>
+        <p class="text-muted mb-0">上传于 {{ dataset.upload_time.strftime('%Y-%m-%d %H:%M') }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('data.index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回
+        </a>
+        <a href="{{ url_for('analysis.index', dataset_id=dataset.id) }}" class="btn btn-success">
+            <i class="bi bi-graph-up"></i> 分析数据
+        </a>
+        <a href="{{ url_for('visualization.index', dataset_id=dataset.id) }}" class="btn btn-primary">
+            <i class="bi bi-bar-chart"></i> 可视化
+        </a>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <h3>{{ dataset.rows }}</h3>
+            <p>行数</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <h3>{{ dataset.columns }}</h3>
+            <p>列数</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <h3>{{ (dataset.file_size / 1024)|round(1) }}K</h3>
+            <p>文件大小</p>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <h3>{{ columns|length }}</h3>
+            <p>字段数</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- 数据预览 -->
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="bi bi-table"></i> 数据预览</h5>
+                <span class="badge bg-primary">前 20 行</span>
+            </div>
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                {{ preview|safe }}
+            </div>
+        </div>
+    </div>
+
+    <!-- 侧边栏信息 -->
+    <div class="col-lg-4">
+        <!-- 字段信息 -->
+        <div class="card p-4 mb-4">
+            <h5 class="mb-3"><i class="bi bi-list-columns"></i> 字段信息</h5>
+            <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                {% for col in columns %}
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <i class="bi bi-hash text-primary me-1"></i>
+                        <strong>{{ col }}</strong>
+                    </div>
+                    <span class="badge bg-light text-dark">
+                        {% if col in dtypes %}
+                            {{ dtypes[col] }}
+                        {% endif %}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 统计摘要 -->
+        <div class="card p-4">
+            <h5 class="mb-3"><i class="bi bi-bar-chart"></i> 统计摘要</h5>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                {{ stats|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 导出和操作 -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card p-4">
+            <h5 class="mb-3"><i class="bi bi-download"></i> 导出数据</h5>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('export.export_csv', dataset_id=dataset.id) }}" class="btn btn-outline-primary">
+                    <i class="bi bi-filetype-csv"></i> 导出 CSV
+                </a>
+                <a href="{{ url_for('export.export_excel', dataset_id=dataset.id) }}" class="btn btn-outline-success">
+                    <i class="bi bi-file-earmark-excel"></i> 导出 Excel
+                </a>
+                <a href="{{ url_for('export.export_json', dataset_id=dataset.id) }}" class="btn btn-outline-warning">
+                    <i class="bi bi-filetype-json"></i> 导出 JSON
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 删除数据集 -->
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card p-4 border-danger">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="text-danger mb-1"><i class="bi bi-exclamation-triangle"></i> 危险操作</h5>
+                    <p class="text-muted mb-0">删除后无法恢复，请谨慎操作</p>
+                </div>
+                <form action="{{ url_for('data.delete', id=dataset.id) }}" method="POST">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('确定要删除此数据集吗？此操作无法撤销。')">
+                        <i class="bi bi-trash"></i> 删除数据集
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
