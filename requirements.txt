@@ -5,9 +5,9 @@
 Flask>=3.0.0
 Flask-SQLAlchemy>=3.1.1
 
-# 数据处理
-pandas>=2.0.0
-numpy>=1.24.0
+# 数据处理 - 使用预编译版本
+pandas==2.2.2
+numpy==1.26.4
 openpyxl>=3.1.0
 xlrd>=2.0.1
 
