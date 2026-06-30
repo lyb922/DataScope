@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}首页{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 mb-4">
+            <i class="bi bi-bar-chart-line"></i> DataScope
+        </h1>
+        <p class="lead mb-5">强大的数据分析与可视化平台，让数据说话</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-5">
+                <i class="bi bi-rocket-takeoff"></i> 免费注册
+            </a>
+            <a href="#features" class="btn btn-outline-light btn-lg px-5">
+                <i class="bi bi-play-circle"></i> 了解更多
+            </a>
+        </div>
+    </div>
+</div>
+
+<section id="features" class="container my-5">
+    <h2 class="text-center mb-5">核心功能</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-upload"></i>
+                </div>
+                <h5>轻松上传</h5>
+                <p class="text-muted">支持 CSV、Excel、JSON、Parquet 等多种格式，拖拽即可上传</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <h5>智能分析</h5>
+                <p class="text-muted">自动探索性数据分析，一键生成统计报告和可视化图表</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-palette"></i>
+                </div>
+                <h5>多样可视化</h5>
+                <p class="text-muted">折线图、柱状图、散点图、饼图等 10+ 种图表类型</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-cpu"></i>
+                </div>
+                <h5>机器学习</h5>
+                <p class="text-muted">内置回归、分类、聚类等算法，无需编程即可建模</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-file-earmark-arrow-down"></i>
+                </div>
+                <h5>一键导出</h5>
+                <p class="text-muted">支持导出为 CSV、Excel、JSON 等格式，方便分享</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center p-4">
+                <div class="feature-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h5>数据安全</h5>
+                <p class="text-muted">数据本地存储，隐私安全有保障</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container my-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h2>为什么选择 DataScope？</h2>
+            <ul class="list-unstyled mt-4">
+                <li class="mb-3">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    无需编程，可视化操作
+                </li>
+                <li class="mb-3">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    丰富的分析算法
+                </li>
+                <li class="mb-3">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    专业的图表展示
+                </li>
+                <li class="mb-3">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                    快速导出报告
+                </li>
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4">
+                <h5 class="mb-3">快速开始</h5>
+                <pre class="bg-light p-3 rounded"><code># 1. 克隆项目
+git clone https://github.com/lyb922/DataScope.git
+
+# 2. 安装依赖
+pip install -r requirements.txt
+
+# 3. 启动应用
+python app.py</code></pre>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

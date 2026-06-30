@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}数据分析 - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="bi bi-graph-up"></i> 数据分析 - {{ dataset.name }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('data.view', id=dataset.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> 返回数据集
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h5><i class="bi bi-search"></i> 探索性分析 (EDA)</h5>
+            <p class="text-muted">自动生成数据集的统计摘要和基本特征</p>
+            <button class="btn btn-primary mt-auto" onclick="runEDA()">
+                <i class="bi bi-play-circle"></i> 开始分析
+            </button>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h5><i class="bi bi-bar-chart"></i> 分布分析</h5>
+            <p class="text-muted">查看各列数据的分布情况</p>
+            <button class="btn btn-success mt-auto" onclick="showDistribution()">
+                <i class="bi bi-play-circle"></i> 查看分布
+            </button>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h5><i class="bi bi-grid-3x3"></i> 相关性分析</h5>
+            <p class="text-muted">计算数值列之间的相关性系数</p>
+            <button class="btn btn-warning mt-auto" onclick="runCorrelation()">
+                <i class="bi bi-play-circle"></i> 计算相关性
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="results" class="d-none">
+    <div class="card p-4">
+        <h5 class="mb-3"><i class="bi bi-clipboard-data"></i> 分析结果</h5>
+        <div id="resultContent"></div>
+    </div>
+</div>
+
+<div id="chartContainer" class="d-none mt-4">
+    <div class="card p-4">
+        <h5 class="mb-3"><i class="bi bi-bar-chart"></i> 可视化图表</h5>
+        <div id="chart" style="height: 400px;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const datasetId = {{ dataset.id }};
+
+function runEDA() {
+    fetch(`/analysis/eda/${datasetId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误：' + data.error);
+            return;
+        }
+
+        let html = '<div class="row">';
+
+        // 基本信息
+        html += `
+            <div class="col-md-6 mb-4">
+                <h6>基本信息</h6>
+                <ul class="list-unstyled">
+                    <li>行数：${data.rows}</li>
+                    <li>列数：${data.columns}</li>
+                </ul>
+            </div>
+        `;
+
+        // 缺失值
+        html += `
+            <div class="col-md-6 mb-4">
+                <h6>缺失值统计</h6>
+                <ul class="list-unstyled">
+        `;
+        for (let col in data.missing) {
+            if (data.missing[col] > 0) {
+                html += `<li>${col}: ${data.missing[col]}</li>`;
+            }
+        }
+        html += '</ul></div>';
+
+        // 数值列统计
+        if (Object.keys(data.numeric_stats).length > 0) {
+            html += `
+                <div class="col-12 mb-4">
+                    <h6>数值列统计</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>列名</th>
+                                    <th>均值</th>
+                                    <th>标准差</th>
+                                    <th>最小值</th>
+                                    <th>最大值</th>
+                                    <th>中位数</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            for (let col in data.numeric_stats) {
+                const stats = data.numeric_stats[col];
+                html += `
+                    <tr>
+                        <td>${col}</td>
+                        <td>${stats.mean?.toFixed(2) ?? '-'}</td>
+                        <td>${stats.std?.toFixed(2) ?? '-'}</td>
+                        <td>${stats.min?.toFixed(2) ?? '-'}</td>
+                        <td>${stats.max?.toFixed(2) ?? '-'}</td>
+                        <td>${stats.median?.toFixed(2) ?? '-'}</td>
+                    </tr>
+                `;
+            }
+            html += '</tbody></table></div></div>';
+        }
+
+        html += '</div>';
+
+        document.getElementById('resultContent').innerHTML = html;
+        document.getElementById('results').classList.remove('d-none');
+    })
+    .catch(error => alert('请求失败：' + error));
+}
+
+function showDistribution() {
+    const column = prompt('请输入要分析的列名：');
+    if (!column) return;
+
+    fetch(`/analysis/distribution/${datasetId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({column: column})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误：' + data.error);
+            return;
+        }
+
+        const chart = echarts.init(document.getElementById('chart'));
+        document.getElementById('chartContainer').classList.remove('d-none');
+
+        if (data.type === 'numeric') {
+            const option = {
+                title: { text: `${data.column} 分布` },
+                tooltip: {},
+                xAxis: {
+                    type: 'category',
+                    data: data.histogram.bins.slice(0, -1).map((b, i) =>
+                        `${b.toFixed(1)}-${data.histogram.bins[i+1].toFixed(1)}`
+                    )
+                },
+                yAxis: { type: 'value' },
+                series: [{
+                    type: 'bar',
+                    data: data.histogram.counts
+                }]
+            };
+            chart.setOption(option);
+        } else {
+            const option = {
+                title: { text: `${data.column} 分布` },
+                tooltip: {},
+                xAxis: {
+                    type: 'category',
+                    data: data.bar.labels
+                },
+                yAxis: { type: 'value' },
+                series: [{
+                    type: 'bar',
+                    data: data.bar.values
+                }]
+            };
+            chart.setOption(option);
+        }
+    })
+    .catch(error => alert('请求失败：' + error));
+}
+
+function runCorrelation() {
+    fetch(`/analysis/correlation/${datasetId}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            alert('错误：' + data.error);
+            return;
+        }
+
+        const chart = echarts.init(document.getElementById('chart'));
+        document.getElementById('chartContainer').classList.remove('d-none');
+
+        const option = {
+            title: { text: '相关性热力图' },
+            tooltip: {},
+            xAxis: {
+                type: 'category',
+                data: data.columns
+            },
+            yAxis: {
+                type: 'category',
+                data: data.columns
+            },
+            visualMap: {
+                min: -1,
+                max: 1,
+                calculable: true,
+                orient: 'horizontal',
+                left: 'center',
+                bottom: '0%'
+            },
+            series: [{
+                type: 'heatmap',
+                data: data.matrix.flatMap((row, i) =>
+                    row.map((val, j) => [j, i, val.toFixed(2)])
+                ),
+                label: { show: true }
+            }]
+        };
+        chart.setOption(option);
+    })
+    .catch(error => alert('请求失败：' + error));
+}
+</script>
+{% endblock %}

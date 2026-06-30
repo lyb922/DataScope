@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}可视化 - {{ dataset.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="bi bi-bar-chart"></i> 数据可视化 - {{ dataset.name }}</h2>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{{ url_for('data.view', id=dataset.id) }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> 返回数据集
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card p-3 text-center" onclick="showChartType('line')" style="cursor:pointer">
+            <i class="bi bi-graph-up fs-1 text-primary"></i>
+            <h6 class="mt-2">折线图</h6>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center" onclick="showChartType('bar')" style="cursor:pointer">
+            <i class="bi bi-bar-chart fs-1 text-success"></i>
+            <h6 class="mt-2">柱状图</h6>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center" onclick="showChartType('scatter')" style="cursor:pointer">
+            <i class="bi bi-circle fs-1 text-warning"></i>
+            <h6 class="mt-2">散点图</h6>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 text-center" onclick="showChartType('pie')" style="cursor:pointer">
+            <i class="bi bi-pie-chart fs-1 text-danger"></i>
+            <h6 class="mt-2">饼图</h6>
+        </div>
+    </div>
+</div>
+
+<div id="chartConfig" class="card p-4 mb-4 d-none">
+    <h5 class="mb-3"><i class="bi bi-gear"></i> 图表配置</h5>
+    <div class="row g-3" id="configForm">
+        <!-- 动态生成 -->
+    </div>
+    <div class="mt-3">
+        <button class="btn btn-primary" onclick="generateChart()">
+            <i class="bi bi-play-circle"></i> 生成图表
+        </button>
+    </div>
+</div>
+
+<div class="card p-4">
+    <div id="chart" style="height: 500px;"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const datasetId = {{ dataset.id }};
+const numericCols = {{ numeric_cols|tojson }};
+const categoricalCols = {{ categorical_cols|tojson }};
+let currentChartType = '';
+
+function showChartType(type) {
+    currentChartType = type;
+    const configForm = document.getElementById('configForm');
+    let html = '';
+
+    switch(type) {
+        case 'line':
+            html = `
+                <div class="col-md-6">
+                    <label class="form-label">X轴（分类列）</label>
+                    <select class="form-select" id="xCol">
+                        ${categoricalCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Y轴（数值列，可多选）</label>
+                    <select class="form-select" id="yCols" multiple>
+                        ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            break;
+        case 'bar':
+            html = `
+                <div class="col-md-4">
+                    <label class="form-label">X轴（分类列）</label>
+                    <select class="form-select" id="xCol">
+                        ${categoricalCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Y轴（数值列）</label>
+                    <select class="form-select" id="yCol">
+                        ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">聚合方式</label>
+                    <select class="form-select" id="agg">
+                        <option value="sum">求和</option>
+                        <option value="mean">平均值</option>
+                        <option value="count">计数</option>
+                    </select>
+                </div>
+            `;
+            break;
+        case 'scatter':
+            html = `
+                <div class="col-md-6">
+                    <label class="form-label">X轴（数值列）</label>
+                    <select class="form-select" id="xCol">
+                        ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Y轴（数值列）</label>
+                    <select class="form-select" id="yCol">
+                        ${numericCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+            `;
+            break;
+        case 'pie':
+            html = `
+                <div class="col-md-6">
+                    <label class="form-label">分类列</label>
+                    <select class="form-select" id="col">
+                        ${categoricalCols.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">显示数量</label>
+                    <input type="number" class="form-control" id="topN" value="10" min="2" max="20">
+                </div>
+            `;
+            break;
+    }
+
+    configForm.innerHTML = html;
+    document.getElementById('chartConfig').classList.remove('d-none');
+}
+
+function generateChart() {
+    const chart = echarts.init(document.getElementById('chart'));
+
+    switch(currentChartType) {
+        case 'line':
+            fetch(`/visualization/line/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    x: document.getElementById('xCol').value,
+                    y: Array.from(document.getElementById('yCols').selectedOptions).map(o => o.value)
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: { trigger: 'axis' },
+                    legend: { data: data.series.map(s => s.name) },
+                    xAxis: { type: 'category', data: data.x },
+                    yAxis: { type: 'value' },
+                    series: data.series.map(s => ({
+                        name: s.name,
+                        type: 'line',
+                        data: s.data
+                    }))
+                };
+                chart.setOption(option);
+            });
+            break;
+
+        case 'bar':
+            fetch(`/visualization/bar/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    x: document.getElementById('xCol').value,
+                    y: document.getElementById('yCol').value,
+                    agg: document.getElementById('agg').value
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: {},
+                    xAxis: { type: 'category', data: data.labels },
+                    yAxis: { type: 'value' },
+                    series: [{ type: 'bar', data: data.values }]
+                };
+                chart.setOption(option);
+            });
+            break;
+
+        case 'scatter':
+            fetch(`/visualization/scatter/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    x: document.getElementById('xCol').value,
+                    y: document.getElementById('yCol').value
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: {},
+                    xAxis: {},
+                    yAxis: {},
+                    series: [{
+                        type: 'scatter',
+                        data: data.x.map((x, i) => [x, data.y[i]])
+                    }]
+                };
+                chart.setOption(option);
+            });
+            break;
+
+        case 'pie':
+            fetch(`/visualization/pie/${datasetId}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    column: document.getElementById('col').value,
+                    top_n: parseInt(document.getElementById('topN').value)
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const option = {
+                    tooltip: { trigger: 'item' },
+                    series: [{
+                        type: 'pie',
+                        radius: '50%',
+                        data: data.labels.map((l, i) => ({
+                            name: l,
+                            value: data.values[i]
+                        }))
+                    }]
+                };
+                chart.setOption(option);
+            });
+            break;
+    }
+}
+</script>
+{% endblock %}
