@@ -8,11 +8,10 @@ DataScope - 数据分析与可视化平台
 import os
 import uuid
 from flask import Flask, session, redirect, url_for, request
-from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
-# 初始化扩展
-db = SQLAlchemy()
+# 从 models 导入 db 实例
+from models import db
 
 def create_app():
     """创建Flask应用"""
