@@ -5,6 +5,7 @@
 """
 
 import os
+import uuid
 import pandas as pd
 from flask import render_template, request, redirect, url_for, flash, jsonify, current_app, session
 from werkzeug.utils import secure_filename
@@ -14,7 +15,17 @@ from models import db, Dataset
 ALLOWED_EXTENSIONS = {'csv', 'xlsx', 'xls', 'json', 'parquet'}
 
 def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+    """检查文件格式是否允许"""
+    if '.' not in filename:
+        return False
+    ext = filename.rsplit('.', 1)[1].lower()
+    return ext in ALLOWED_EXTENSIONS
+
+def get_file_extension(filename):
+    """安全获取文件扩展名"""
+    if '.' not in filename:
+        return None
+    return filename.rsplit('.', 1)[1].lower()
 
 def get_user_id():
     """获取当前用户ID"""
@@ -41,13 +52,21 @@ def upload():
             return redirect(request.url)
 
         if file and allowed_file(file.filename):
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+            # 获取原始文件扩展名
+            original_filename = file.filename
+            ext = get_file_extension(original_filename)
+
+            # 安全处理文件名
+            safe_filename = secure_filename(original_filename)
+            if not safe_filename or '.' not in safe_filename:
+                # 如果 secure_filename 移除了扩展名，手动添加
+                safe_filename = f'dataset_{uuid.uuid4().hex[:8]}.{ext}'
+
+            filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], safe_filename)
             file.save(filepath)
 
             # 读取数据获取基本信息
             try:
-                ext = filename.rsplit('.', 1)[1].lower()
                 if ext == 'csv':
                     df = pd.read_csv(filepath, nrows=1000)
                 elif ext in ['xlsx', 'xls']:
@@ -56,6 +75,8 @@ def upload():
                     df = pd.read_json(filepath, nrows=1000)
                 elif ext == 'parquet':
                     df = pd.read_parquet(filepath)
+                else:
+                    raise ValueError(f'不支持的文件格式: {ext}')
 
                 # 获取完整行数
                 if ext == 'csv':
@@ -65,8 +86,8 @@ def upload():
 
                 # 保存数据集信息
                 dataset = Dataset(
-                    name=request.form.get('name', filename),
-                    filename=filename,
+                    name=request.form.get('name', original_filename),
+                    filename=safe_filename,
                     rows=total_rows,
                     columns=len(df.columns),
                     file_size=os.path.getsize(filepath),
@@ -79,7 +100,8 @@ def upload():
                 return redirect(url_for('data.view', id=dataset.id))
 
             except Exception as e:
-                os.remove(filepath)
+                if os.path.exists(filepath):
+                    os.remove(filepath)
                 flash(f'文件读取失败: {str(e)}', 'error')
                 return redirect(request.url)
         else:
@@ -98,7 +120,7 @@ def view(id):
     # 读取数据预览
     filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], dataset.filename)
     try:
-        ext = dataset.filename.rsplit('.', 1)[1].lower()
+        ext = get_file_extension(dataset.filename)
         if ext == 'csv':
             df = pd.read_csv(filepath, nrows=100)
         elif ext in ['xlsx', 'xls']:
@@ -107,6 +129,8 @@ def view(id):
             df = pd.read_json(filepath, nrows=100)
         elif ext == 'parquet':
             df = pd.read_parquet(filepath)
+        else:
+            raise ValueError(f'不支持的文件格式: {ext}')
 
         preview = df.head(20).to_html(classes='table table-striped', index=False)
         columns = df.columns.tolist()
